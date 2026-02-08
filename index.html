@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retro Tic-Tac-Toe</title>
+    <!-- Google Fonts: Press Start 2P for retro pixel style -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="stars"></div>
+    <div class="twinkling"></div>
+
+    <main class="game-container">
+        <header>
+            <h1 class="neon-text flicker-slow">NEON TIC-TAC-TOE</h1>
+        </header>
+
+        <section class="stats-panel">
+            <div class="probability-container">
+                <span class="label">WIN CHANCE:</span>
+                <div class="probability-bar-bg">
+                    <div id="prob-bar" class="probability-bar-fill" style="width: 50%;"></div>
+                </div>
+                <span id="prob-text" class="value">50%</span>
+            </div>
+            <div class="turn-indicator">
+                TURN: <span id="current-turn" class="player-x">PLAYER (X)</span>
+            </div>
+        </section>
+
+        <div class="game-board" id="board">
+            <!-- 9 Cells for the grid -->
+            <div class="cell" data-index="0"></div>
+            <div class="cell" data-index="1"></div>
+            <div class="cell" data-index="2"></div>
+            <div class="cell" data-index="3"></div>
+            <div class="cell" data-index="4"></div>
+            <div class="cell" data-index="5"></div>
+            <div class="cell" data-index="6"></div>
+            <div class="cell" data-index="7"></div>
+            <div class="cell" data-index="8"></div>
+        </div>
+
+        <button id="restart-btn" class="retro-btn">RESTART GAME</button>
+    </main>
+
+    <!-- Game Over Modal -->
+    <div id="game-over-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2 id="winner-text" class="neon-text-pink">GAME OVER</h2>
+            <p id="celebration-text"></p>
+            <button id="modal-restart-btn" class="retro-btn">PLAY AGAIN</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
