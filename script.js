@@ -21,10 +21,29 @@ const celebrationText = document.getElementById('celebration-text');
 const probBar = document.getElementById('prob-bar');
 const probText = document.getElementById('prob-text');
 const turnIndicator = document.getElementById('current-turn');
+const btnEasy = document.getElementById('btn-easy');
+const btnHard = document.getElementById('btn-hard');
 
 let circleTurn; // false = X's turn, true = O's turn
 let gameActive = true;
 let boardState = Array(9).fill(null); // Tracks 'x', 'o', or null
+let difficulty = 'HARD'; // Default
+
+// Difficulty Selectors
+btnEasy.addEventListener('click', () => setDifficulty('EASY'));
+btnHard.addEventListener('click', () => setDifficulty('HARD'));
+
+function setDifficulty(level) {
+    difficulty = level;
+    if (level === 'EASY') {
+        btnEasy.classList.add('active');
+        btnHard.classList.remove('active');
+    } else {
+        btnHard.classList.add('active');
+        btnEasy.classList.remove('active');
+    }
+    startGame(); // Restart on change
+}
 
 startGame();
 
@@ -54,6 +73,8 @@ function handleClick(e) {
     if (!gameActive) return;
 
     const cell = e.target;
+    // Prevent clicking occupied cells (though once:true handles this, logic double check)
+    if (cell.classList.contains('taken')) return;
     const currentClass = circleTurn ? O_CLASS : X_CLASS;
     const index = parseInt(cell.getAttribute('data-index'));
 
@@ -104,19 +125,32 @@ function updateTurnIndicator() {
 function makeAIMove() {
     if (!gameActive) return;
 
-    // Use Minimax to find the best move
-    const bestMoveIndex = minimax(boardState, O_CLASS).index;
-    const cell = cellElements[bestMoveIndex];
+    let bestMoveIndex;
 
-    placeMark(cell, O_CLASS, bestMoveIndex);
-
-    if (checkWin(O_CLASS, boardState)) {
-        endGame(false);
-    } else if (isDraw()) {
-        endGame(true);
+    if (difficulty === 'EASY') {
+        // Random available move
+        const availSpots = boardState.map((val, idx) => val === null ? idx : null).filter(val => val !== null);
+        if (availSpots.length > 0) {
+            const randomIndex = Math.floor(Math.random() * availSpots.length);
+            bestMoveIndex = availSpots[randomIndex];
+        }
     } else {
-        swapTurns();
-        updateProbability();
+        // Hard: Minimax
+        bestMoveIndex = minimax(boardState, O_CLASS).index;
+    }
+
+    if (bestMoveIndex !== undefined) {
+        const cell = cellElements[bestMoveIndex];
+        placeMark(cell, O_CLASS, bestMoveIndex);
+
+        if (checkWin(O_CLASS, boardState)) {
+            endGame(false);
+        } else if (isDraw()) {
+            endGame(true);
+        } else {
+            swapTurns();
+            updateProbability();
+        }
     }
 }
 

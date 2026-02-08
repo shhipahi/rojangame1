@@ -106,6 +106,37 @@ h1 {
     }
 }
 
+/* Difficulty Buttons */
+.difficulty-selector {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 10px;
+}
+
+.diff-btn {
+    background: transparent;
+    border: 2px solid #555;
+    color: #888;
+    padding: 8px 16px;
+    font-family: var(--font-retro);
+    font-size: 0.7rem;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.diff-btn.active {
+    border-color: var(--neon-cyan);
+    color: var(--neon-cyan);
+    box-shadow: 0 0 10px var(--neon-cyan);
+    text-shadow: 0 0 5px var(--neon-cyan);
+}
+
+.diff-btn:hover:not(.active) {
+    border-color: #aaa;
+    color: #fff;
+}
+
 /* Stats Panel */
 .stats-panel {
     display: flex;
