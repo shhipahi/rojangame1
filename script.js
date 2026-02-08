@@ -167,6 +167,98 @@ function isDraw() {
     return boardState.every(cell => cell !== null);
 }
 
+// --- Celebration / Fireworks Logic ---
+
+const canvas = document.getElementById('celebration-canvas');
+const ctx = canvas.getContext('2d');
+let animationId;
+let particles = [];
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+class Particle {
+    constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        this.radius = Math.random() * 3 + 1;
+        this.velocity = {
+            x: (Math.random() - 0.5) * 6,
+            y: (Math.random() - 0.5) * 6
+        };
+        this.alpha = 1;
+        this.friction = 0.96;
+        this.gravity = 0.05;
+    }
+
+    draw() {
+        ctx.save();
+        ctx.globalAlpha = this.alpha;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2, false);
+        ctx.fillStyle = this.color;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = this.color;
+        ctx.fill();
+        ctx.restore();
+    }
+
+    update() {
+        this.draw();
+        this.velocity.x *= this.friction;
+        this.velocity.y *= this.friction;
+        this.velocity.y += this.gravity;
+        this.x += this.velocity.x;
+        this.y += this.velocity.y;
+        this.alpha -= 0.01;
+    }
+}
+
+function spawnFirework() {
+    const x = Math.random() * canvas.width;
+    const y = Math.random() * canvas.height / 2; // Upper half
+    const colors = ['#ff00ff', '#00ffff', '#ffff00', '#bc13fe', '#ffffff'];
+    const color = colors[Math.floor(Math.random() * colors.length)];
+
+    for (let i = 0; i < 30; i++) {
+        particles.push(new Particle(x, y, color));
+    }
+}
+
+function animate() {
+    animationId = requestAnimationFrame(animate);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.1)'; // Trails
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    if (Math.random() < 0.05) { // Spawn rate
+        spawnFirework();
+    }
+
+    particles.forEach((particle, index) => {
+        if (particle.alpha > 0) {
+            particle.update();
+        } else {
+            particles.splice(index, 1);
+        }
+    });
+}
+
+function startCelebration() {
+    particles = [];
+    if (animationId) cancelAnimationFrame(animationId);
+    animate();
+}
+
+function stopCelebration() {
+    if (animationId) cancelAnimationFrame(animationId);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
 function endGame(draw) {
     gameActive = false;
     modal.classList.remove('hidden');
@@ -178,8 +270,9 @@ function endGame(draw) {
 
     if (draw) {
         winnerText.textContent = "It's a Draw!";
-        winnerText.className = "neon-text-violet"; // Reuse or add new color class
+        winnerText.className = "neon-text-violet";
         celebrationText.textContent = "No one wins this round.";
+        stopCelebration();
     } else {
         const winner = circleTurn ? "AI (O)" : "PLAYER (X)";
         winnerText.textContent = `${winner} WINS!`;
@@ -187,13 +280,17 @@ function endGame(draw) {
         if (circleTurn) {
             // AI Wins
             celebrationText.textContent = "GAME OVER. The machines have risen.";
+            winnerText.className = "neon-text-yellow"; // Reset class
             winnerText.style.color = "var(--neon-yellow)";
             winnerText.style.textShadow = "0 0 20px var(--neon-yellow)";
+            stopCelebration();
         } else {
-            // Player Wins
+            // Player Wins - Start Celebration
             celebrationText.textContent = "WINNER WINNER CHICKEN DINNER 🐔🎉";
-            winnerText.style.color = "var(--neon-pink)";
-            winnerText.style.textShadow = "0 0 20px var(--neon-pink)";
+            winnerText.className = "rainbow-text"; // Add rainbow animation
+            winnerText.style.color = ""; // Let class handle it
+            winnerText.style.textShadow = "";
+            startCelebration();
         }
         highlightWinningCombination(circleTurn ? O_CLASS : X_CLASS);
     }
