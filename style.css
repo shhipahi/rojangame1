@@ -106,7 +106,8 @@ h1 {
     }
 }
 
-/* Difficulty Buttons */
+/* Mode & Difficulty Buttons */
+.mode-selector,
 .difficulty-selector {
     display: flex;
     justify-content: center;
@@ -114,6 +115,7 @@ h1 {
     margin-bottom: 10px;
 }
 
+.mode-btn,
 .diff-btn {
     background: transparent;
     border: 2px solid #555;
@@ -125,6 +127,7 @@ h1 {
     transition: all 0.3s;
 }
 
+.mode-btn.active,
 .diff-btn.active {
     border-color: var(--neon-cyan);
     color: var(--neon-cyan);
@@ -132,6 +135,7 @@ h1 {
     text-shadow: 0 0 5px var(--neon-cyan);
 }
 
+.mode-btn:hover:not(.active),
 .diff-btn:hover:not(.active) {
     border-color: #aaa;
     color: #fff;

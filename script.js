@@ -23,11 +23,33 @@ const probText = document.getElementById('prob-text');
 const turnIndicator = document.getElementById('current-turn');
 const btnEasy = document.getElementById('btn-easy');
 const btnHard = document.getElementById('btn-hard');
+const btn1P = document.getElementById('btn-1p');
+const btn2P = document.getElementById('btn-2p');
+const difficultyContainer = document.getElementById('difficulty-container');
 
 let circleTurn; // false = X's turn, true = O's turn
 let gameActive = true;
 let boardState = Array(9).fill(null); // Tracks 'x', 'o', or null
 let difficulty = 'HARD'; // Default
+let gameMode = 'PvAI'; // 'PvAI' (1 Player) or 'PvP' (2 Players)
+
+// Mode Selectors
+btn1P.addEventListener('click', () => setGameMode('PvAI'));
+btn2P.addEventListener('click', () => setGameMode('PvP'));
+
+function setGameMode(mode) {
+    gameMode = mode;
+    if (mode === 'PvAI') {
+        btn1P.classList.add('active');
+        btn2P.classList.remove('active');
+        difficultyContainer.style.display = 'flex'; // Show difficulty options
+    } else {
+        btn2P.classList.add('active');
+        btn1P.classList.remove('active');
+        difficultyContainer.style.display = 'none'; // Hide difficulty options (not successful in PvP)
+    }
+    startGame();
+}
 
 // Difficulty Selectors
 btnEasy.addEventListener('click', () => setDifficulty('EASY'));
@@ -91,8 +113,8 @@ function handleClick(e) {
         swapTurns();
         updateProbability();
 
-        // AI Turn
-        if (circleTurn && gameActive) {
+        // AI Turn (Only in PvAI mode and if it's AI's turn)
+        if (gameMode === 'PvAI' && circleTurn && gameActive) {
             setTimeout(makeAIMove, 500); // Small delay for realism
         }
     }
@@ -111,7 +133,12 @@ function swapTurns() {
 }
 
 function updateTurnIndicator() {
-    turnIndicator.textContent = circleTurn ? "AI (O)" : "PLAYER (X)";
+    if (gameMode === 'PvAI') {
+        turnIndicator.textContent = circleTurn ? "AI (O)" : "PLAYER (X)";
+    } else {
+        turnIndicator.textContent = circleTurn ? "PLAYER 2 (O)" : "PLAYER 1 (X)";
+    }
+
     turnIndicator.className = circleTurn ? "player-o" : "player-x";
     if (circleTurn) {
         turnIndicator.style.color = "var(--neon-yellow)";
@@ -274,10 +301,16 @@ function endGame(draw) {
         celebrationText.textContent = "No one wins this round.";
         stopCelebration();
     } else {
-        const winner = circleTurn ? "AI (O)" : "PLAYER (X)";
-        winnerText.textContent = `${winner} WINS!`;
+        let winnerName;
+        if (gameMode === 'PvAI') {
+            winnerName = circleTurn ? "AI (O)" : "PLAYER (X)";
+        } else {
+            winnerName = circleTurn ? "PLAYER 2 (O)" : "PLAYER 1 (X)";
+        }
 
-        if (circleTurn) {
+        winnerText.textContent = `${winnerName} WINS!`;
+
+        if (gameMode === 'PvAI' && circleTurn) {
             // AI Wins
             celebrationText.textContent = "GAME OVER. The machines have risen.";
             winnerText.className = "neon-text-yellow"; // Reset class
@@ -285,8 +318,13 @@ function endGame(draw) {
             winnerText.style.textShadow = "0 0 20px var(--neon-yellow)";
             stopCelebration();
         } else {
-            // Player Wins - Start Celebration
-            celebrationText.textContent = "WINNER WINNER CHICKEN DINNER 🐔🎉";
+            // Human Wins (Player 1 or Player 2)
+            if (gameMode === 'PvP') {
+                celebrationText.textContent = circleTurn ? "Player 2 is the champion! 🏆" : "Player 1 is the champion! 🏆";
+            } else {
+                celebrationText.textContent = "WINNER WINNER CHICKEN DINNER 🐔🎉";
+            }
+
             winnerText.className = "rainbow-text"; // Add rainbow animation
             winnerText.style.color = ""; // Let class handle it
             winnerText.style.textShadow = "";
